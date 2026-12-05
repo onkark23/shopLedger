@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger architecture and order placement</title>
+<desc id="desc">Static code review. All ten library modules and four routers are shown. Orange marks the invoice ticket. Numbered order flow is explained below.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#64748b"/></marker></defs>
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#1e293b}.title{font-size:26px;font-weight:bold}.heading{font-size:15px;font-weight:bold}.muted{fill:#475569}.edge{fill:none;stroke:#64748b;stroke-width:1.5;marker-end:url(#arrow)}.bus{fill:none;stroke:#64748b;stroke-width:1.5}</style>
+<rect width="1200" height="840" fill="#f8fafc"/>
+<text x="28" y="36" class="title">ShopLedger · architecture and order placement</text>
+<text x="28" y="60" class="muted">I am sure — verified from source; static review only. Arrows show HTTP dispatch / file access, not every import.</text>
+<rect x="28" y="82" width="340" height="112" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+<text x="40" y="106" class="heading">public/ · browser UI · 1, 9</text>
+<text x="40" y="128">index.html · css/style.css · js/app.js</text>
+<text x="40" y="146">getSelectedCartItems(); post() sends order</text>
+<text x="40" y="164">updateCartPreview() requests server totals</text>
+<rect x="408" y="82" width="358" height="112" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="420" y="106" class="heading">server.js · Express</text>
+<text x="420" y="128">JSON parser; serves public/; mounts /api</text>
+<text x="420" y="146">POST /api/orders → routes/orders.js</text>
+<text x="420" y="164">GET /orders/:id/invoice → invoice.render()</text>
+<rect x="806" y="82" width="366" height="112" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="818" y="106" class="heading">config.js</text>
+<text x="818" y="128">Port, shop identity, inventory defaults</text>
+<text x="818" y="146">HSN → 5%, 12%, 18%; fallback 18%</text>
+<text x="818" y="164">Coupon rules; admin export key</text>
+<path class="edge" d="M368 138 H408"/>
+<path class="edge" d="M806 138 H766"/>
+<path class="bus" d="M587 194 V212"/>
+<path class="bus" d="M163 212 H1037"/>
+<path class="edge" d="M163 212 V230"/>
+<path class="edge" d="M454 212 V230"/>
+<path class="edge" d="M745 212 V230"/>
+<path class="edge" d="M1036 212 V230"/>
+<rect x="28" y="230" width="270" height="126" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="254" class="heading">routes/products.js</text>
+<text x="40" y="276">GET /products; GET /coupons</text>
+<text x="40" y="294">Uses store, inventory, tax, coupons</text>
+<rect x="319" y="230" width="270" height="126" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="331" y="254" class="heading">routes/orders.js · 2–8</text>
+<text x="331" y="276">GET /orders; GET /orders/:id</text>
+<text x="331" y="294">POST /orders; POST /orders/:id/cancel</text>
+<text x="331" y="312">Uses store, inventory, pricing, coupons,</text>
+<text x="331" y="330">orders, ledger</text>
+<rect x="610" y="230" width="270" height="126" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="622" y="254" class="heading">routes/customers.js</text>
+<text x="622" y="276">GET /customers</text>
+<text x="622" y="294">POST /customers/:id/settle</text>
+<text x="622" y="312">Uses store, ledger</text>
+<rect x="901" y="230" width="270" height="126" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="913" y="254" class="heading">routes/reports.js</text>
+<text x="913" y="276">GET /reports/dashboard</text>
+<text x="913" y="294">GET /reports/gst-reconciliation</text>
+<text x="913" y="312">POST /pricing/preview; GET /admin/export</text>
+<text x="913" y="330">Uses config, store, reports, pricing, coupons</text>
+<text x="28" y="383" class="heading">lib/ · business logic (numbers identify the order-placement sequence)</text>
+<rect x="28" y="397" width="221" height="108" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="421" class="heading">lib/inventory.js · 3, 6</text>
+<text x="40" y="443">find(); check(); reserve()</text>
+<text x="40" y="461">release(); getSellableStock()</text>
+<text x="40" y="479">summarize()</text>
+<rect x="261" y="397" width="221" height="108" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="273" y="421" class="heading">lib/pricing.js · 4</text>
+<text x="273" y="443">subtotal(); discount()</text>
+<text x="273" y="461">computeTotals()</text>
+<text x="273" y="479">Calls coupons and tax</text>
+<rect x="494" y="397" width="221" height="108" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="506" y="421" class="heading">lib/coupons.js · 3, 4</text>
+<text x="506" y="443">normalizeCode(); validate()</text>
+<text x="506" y="461">calculateDiscount(); getCoupon()</text>
+<text x="506" y="479">listActive(); reads config</text>
+<rect x="727" y="397" width="221" height="108" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="739" y="421" class="heading">lib/ledger.js · 5</text>
+<text x="739" y="443">findCustomer(); listCustomers()</text>
+<text x="739" y="461">chargeOrderToKhata()</text>
+<text x="739" y="479">reverseOrderDebit();<tspan x="739" dy="18">recordSettlement()</tspan></text>
+<rect x="960" y="397" width="221" height="108" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="972" y="421" class="heading">lib/orders.js · 7</text>
+<text x="972" y="443">add(); get(); cancel(); list()</text>
+<text x="972" y="461">Calls dates, inventory, ledger</text>
+<rect x="28" y="517" width="221" height="108" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="541" class="heading">lib/dates.js · 7</text>
+<text x="40" y="563">today(); normalizeDateKey()</text>
+<text x="40" y="581">getFiscalYear()</text>
+<rect x="261" y="517" width="221" height="108" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="273" y="541" class="heading">lib/tax.js · 4</text>
+<text x="273" y="563">getRateForItem(); getSlabPercent()</text>
+<text x="273" y="581">splitCgstSgst(); round2()</text>
+<text x="273" y="599">Reads config HSN slabs</text>
+<rect x="494" y="517" width="221" height="108" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="506" y="541" class="heading">lib/invoice.js · TICKET</text>
+<text x="506" y="563">computeInvoiceFigures(); render()</text>
+<text x="506" y="581">Reads config directly</text>
+<text x="506" y="599">Independent tax / coupon calculations</text>
+<rect x="727" y="517" width="221" height="108" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="739" y="541" class="heading">lib/reports.js</text>
+<text x="739" y="563">getDashboardSummary()</text>
+<text x="739" y="581">getGstReconciliation()</text>
+<text x="739" y="599">Calls inventory, ledger, invoice</text>
+<rect x="960" y="517" width="221" height="108" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="972" y="541" class="heading">lib/store.js · 2, 8</text>
+<text x="972" y="563">read(); write(); appendAudit()</text>
+<text x="972" y="581">Synchronous JSON file access</text>
+<text x="972" y="599">ensureStructure()</text>
+<rect x="28" y="646" width="455" height="91" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="40" y="670" class="heading">data/db.json · 2, 8</text>
+<text x="40" y="692">products, customers, orders, settlements, auditLog</text>
+<text x="40" y="710">nextOrderId, nextSettlementId; whole-file persistence</text>
+<path class="edge" d="M1070 625 V642 H505 V688 H483"/>
+<rect x="506" y="661" width="666" height="76" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="518" y="685" class="heading">Invoice path (separate from checkout)</text>
+<text x="518" y="707">server.js → store.read() → orders.get() → invoice.render()</text>
+<text x="518" y="725">reports.getGstReconciliation() compares invoice figures with stored orders</text>
+<text x="28" y="764">1 UI POST → 2 store.read → 3 product / stock / coupon checks → 4 pricing.computeTotals → 5 Khata charge (if selected)</text>
+<text x="28" y="786">6 inventory.reserve → 7 orders.add + dates.today → 8 appendAudit + store.write → 9 HTTP 201 order JSON to browser</text>
+<rect x="28" y="807" width="15" height="15" rx="3" fill="#fff7ed" stroke="#ea580c"/>
+<text x="52" y="820">Ticket scope: lib/invoice.js</text><rect x="290" y="807" width="15" height="15" rx="3" fill="#fff" stroke="#cbd5e1"/>
+<text x="314" y="820">Existing module; lib/tax.js is a shared helper, not a proposed edit.</text></svg>
